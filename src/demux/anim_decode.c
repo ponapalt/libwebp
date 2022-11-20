@@ -123,7 +123,7 @@ WebPAnimDecoder* WebPAnimDecoderNewInternal(
   }
 
   // Note: calloc() so that the pointer members are initialized to NULL.
-  dec = (WebPAnimDecoder*)WebPSafeCalloc(1ULL, sizeof(*dec));
+  dec = (WebPAnimDecoder*)WebPSafeCalloc(1Ui64, sizeof(*dec));
   if (dec == NULL) goto Error;
 
   if (dec_options != NULL) {
@@ -251,7 +251,7 @@ static uint8_t BlendChannelNonPremult(uint32_t src, uint8_t src_a, uint32_t dst,
   const uint8_t src_channel = (src >> shift) & 0xff;
   const uint8_t dst_channel = (dst >> shift) & 0xff;
   const uint32_t blend_unscaled = src_channel * src_a + dst_channel * dst_a;
-  assert(blend_unscaled < (1ULL << 32) / scale);
+  assert(blend_unscaled < (1Ui64 << 32) / scale);
   return (blend_unscaled * scale) >> CHANNEL_SHIFT(3);
 }
 
@@ -407,7 +407,7 @@ int WebPAnimDecoderGetNext(WebPAnimDecoder* dec, uint8_t** buf_ptr,
         dec->prev_frame_disposed = NULL;
         dec->prev_frame_disposed_size = 0;
         dec->prev_frame_disposed =
-            (uint8_t*)WebPSafeMalloc(1ULL, (size_t)needed_size);
+            (uint8_t*)WebPSafeMalloc(1Ui64, (size_t)needed_size);
         if (dec->prev_frame_disposed == NULL) goto Error;
         dec->prev_frame_disposed_size = (size_t)needed_size;
       }
@@ -425,10 +425,11 @@ int WebPAnimDecoderGetNext(WebPAnimDecoder* dec, uint8_t** buf_ptr,
     const uint32_t stride = width * NUM_CHANNELS;  // at most 25 + 2 bits
     const uint64_t out_offset = (uint64_t)iter.y_offset * stride +
                                 (uint64_t)iter.x_offset * NUM_CHANNELS;  // 53b
-    const uint64_t size = (iter.height > 0)
-                              ? (uint64_t)(iter.height - 1) * stride +
-                                    (uint64_t)iter.width * NUM_CHANNELS
-                              : 0;
+    // Both ternary branches are uint64_t: VC6 /O2 can ICE on int/__int64 mixes.
+    const uint64_t size =
+        (iter.height > 0) ? (uint64_t)(iter.height - 1) * stride +
+                                (uint64_t)iter.width * NUM_CHANNELS
+                          : (uint64_t)0;
     WebPDecoderConfig* const config = &dec->config;
     WebPRGBABuffer* const buf = &config->output.u.RGBA;
     if ((size_t)size != size) goto Error;

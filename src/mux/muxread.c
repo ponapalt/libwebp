@@ -255,7 +255,7 @@ WebPMux* WebPMuxCreateInternal(const WebPData* bitstream, int copy_data,
   data += RIFF_HEADER_SIZE;
   size -= RIFF_HEADER_SIZE;
 
-  wpi = (WebPMuxImage*)WebPSafeMalloc(1ULL, sizeof(*wpi));
+  wpi = (WebPMuxImage*)WebPSafeMalloc(1ui64, sizeof(*wpi));
   if (wpi == NULL) goto Err;
   MuxImageInit(wpi);
 
@@ -446,7 +446,7 @@ static WebPMuxError SynthesizeBitstream(const WebPMuxImage* const wpi,
   if (err != WEBP_MUX_OK) return err;
 
   // Allocate data.
-  data = (uint8_t*)WebPSafeMalloc(1ULL, size);
+  data = (uint8_t*)WebPSafeMalloc(1ui64, size);
   if (data == NULL) return WEBP_MUX_MEMORY_ERROR;
 
   // Main RIFF header.
