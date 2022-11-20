@@ -28,6 +28,8 @@
 
 WEBP_ASSUME_UNSAFE_INDEXABLE_ABI
 
+#pragma warning(disable:4761)
+
 //------------------------------------------------------------------------------
 
 int SharpYuvGetVersion(void) { return SHARPYUV_VERSION; }

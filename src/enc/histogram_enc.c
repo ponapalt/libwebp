@@ -288,9 +288,9 @@ static uint64_t FinalHuffmanCost(const VP8LBitEntropy* const bit_entropy,
   // merge incentives on sparse channels.
   if (bit_entropy->nonzeros == 0 ||
       (bit_entropy->nonzeros <= 2 && bit_entropy->nonzero_code < 256)) {
-    return 48ull << LOG_2_PRECISION_BITS;
+    return 48Ui64 << LOG_2_PRECISION_BITS;
   }
-  return ((48ull + zero_bits + 3ull * (uint32_t)bit_entropy->nonzeros)
+  return ((48Ui64 + zero_bits + 3Ui64 * (uint32_t)bit_entropy->nonzeros)
           << LOG_2_PRECISION_BITS);
 }
 
@@ -573,7 +573,9 @@ static int GetBinIdForEntropy(uint64_t min, uint64_t max, uint64_t val) {
   const uint64_t range = max - min;
   if (range > 0) {
     const uint64_t delta = val - min;
-    return (int)((NUM_PARTITIONS - 1e-6) * delta / range);
+    // VC6 cannot convert uint64_t to double; both values are small enough
+    // to be represented exactly as int64_t.
+    return (int)((NUM_PARTITIONS - 1e-6) * (int64_t)delta / (int64_t)range);
   } else {
     return 0;
   }

@@ -216,7 +216,7 @@ static HRESULT WriteUsingWIC(const char* out_file_name, int use_stdout,
 int WebPWritePNG(const char* out_file_name, int use_stdout,
                  const WebPDecBuffer* const buffer) {
   if (!CheckRGBBuffer(buffer, 0) || buffer->u.RGBA.stride <= 0 ||
-      (uint64_t)buffer->height * buffer->u.RGBA.stride > 0xffffffffULL ||
+      (uint64_t)buffer->height * buffer->u.RGBA.stride > 0xffffffffui64 ||
       (uint64_t)buffer->height * buffer->u.RGBA.stride > buffer->u.RGBA.size) {
     return 0;
   }
@@ -388,7 +388,7 @@ int WebPWriteBMP(FILE* fout, const WebPDecBuffer* const buffer) {
   bytes_per_px = has_alpha ? 4 : 3;
   line_size = bytes_per_px * width;
   bmp_stride = (line_size + 3) & ~3;  // pad to 4
-  if (height > (0xffffffffULL - header_size) / bmp_stride) return 0;
+  if (height > (0xffffffffui64 - header_size) / bmp_stride) return 0;
   image_size = bmp_stride * height;
   total_size = image_size + header_size;
 
@@ -505,7 +505,7 @@ int WebPWriteTIFF(FILE* fout, const WebPDecBuffer* const buffer) {
   // Update bytes_per_px, num_ifd_entries and assoc_alpha.
   bytes_per_px = has_alpha ? 4 : 3;
   strip_byte_count = (uint64_t)width * bytes_per_px * height;
-  if (strip_byte_count > 0xffffffffULL) return 0;
+  if (strip_byte_count > 0xffffffffui64) return 0;
 
   tiff_header[38] = tiff_header[102] = bytes_per_px;
   tiff_header[8] = has_alpha ? NUM_IFD_ENTRIES : NUM_IFD_ENTRIES - 1;
